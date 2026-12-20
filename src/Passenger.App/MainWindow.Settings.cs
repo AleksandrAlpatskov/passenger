@@ -223,6 +223,8 @@ public partial class MainWindow
         assist.ReformatsOnSave = next.ReformatOnSave;
         assist.OptimizesImportsOnSave = next.OptimizeImportsOnSave;
         assist.CSharpFormatter = next.CSharpFormatter;
+        assist.ReorderCSharpMembers = next.ReorderCSharpMembers;
+        assist.CSharpMemberLayout = next.CSharpMemberLayout;
         if (terminal is { } panel)
         {
             FollowTerminalSettings(panel, next, before);

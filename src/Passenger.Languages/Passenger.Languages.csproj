@@ -30,6 +30,7 @@
   <!-- VS Code's TextMate grammars and dotnet/roslyn's Razor and C# ones, unchanged (THIRD_PARTY_NOTICES.md says where each
        came from), read by their file name. -->
   <ItemGroup>
+    <EmbeddedResource Include="CSharp/MemberLayout.Default.xml" LogicalName="CSharp/MemberLayout.Default.xml" />
     <EmbeddedResource Include="TextMate/Grammars/*.json" LogicalName="Grammars/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

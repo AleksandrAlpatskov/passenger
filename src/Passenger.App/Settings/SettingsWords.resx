@@ -448,6 +448,30 @@
     <value>C# formatter</value>
     <comment>Settings row label: CSharpFormatter.</comment>
   </data>
+  <data name="ReorderCSharpMembersLabel" xml:space="preserve">
+    <value>Reorder C# members on cleanup and save</value>
+  </data>
+  <data name="ReorderCSharpMembersNote" xml:space="preserve">
+    <value>Orders members by the rules below when Code Cleanup runs or an explicit Save or Save All writes a changed C# file. Autosave never does. Initializer order takes precedence over the requested layout.</value>
+  </data>
+  <data name="CSharpMemberLayoutLabel" xml:space="preserve">
+    <value>C# member layout rules</value>
+  </data>
+  <data name="CSharpMemberLayoutNote" xml:space="preserve">
+    <value>Paste member-layout XML here. Attribute checks are syntax-only, and interface checks match written base or explicit names. Inherited and Immediate are accepted but do not affect matching. RemoveRegions="All" replaces member-boundary regions. Initializer order still takes precedence.</value>
+  </data>
+  <data name="CSharpMemberLayoutEmptyPreset" xml:space="preserve">
+    <value>Empty</value>
+    <comment>C# member-layout preset button: leaves members in their original order.</comment>
+  </data>
+  <data name="CSharpMemberLayoutDefaultPreset" xml:space="preserve">
+    <value>Default</value>
+    <comment>C# member-layout preset button.</comment>
+  </data>
+  <data name="CSharpMemberLayoutDefaultRegionsPreset" xml:space="preserve">
+    <value>Default with regions</value>
+    <comment>C# member-layout preset button: creates #region blocks for selected member groups.</comment>
+  </data>
   <data name="CSharpFormatterNote" xml:space="preserve">
     <value>What lays C# out for Reformat Code, Code Cleanup and Reformat on save, in the editor and over what the Explorer has chosen. Passenger's own: the C# language server, at once, a selection alone where one is chosen. dotnet format: the folder's .NET SDK runs dotnet format on the file's project or the solution, reading each .editorconfig as the build does, and the editor takes what it wrote, in the file's own line breaks, as one undoable step; Reformat Code fixes whitespace, Code Cleanup also the code style and analyzer findings set to warning or above. It saves the file first, lays out the whole file, and runs only in a trusted folder.</value>
     <comment>Settings row note: CSharpFormatter.</comment>
@@ -2456,6 +2480,14 @@
     <value>Code Style</value>
     <comment>Settings: the name of the page Editor | Code Style in its tree, its heading and wherever a message names it.</comment>
   </data>
+  <data name="FileLayoutPage" xml:space="preserve">
+    <value>File Layout</value>
+    <comment>Settings: the name of the page Editor | File Layout in its tree, its heading and wherever a message names it.</comment>
+  </data>
+  <data name="FileLayoutPageAbout" xml:space="preserve">
+    <value>Order members by language-specific rules</value>
+    <comment>Settings: what the page Editor | File Layout is for, under its heading.</comment>
+  </data>
   <data name="CSharpCodeStylePage" xml:space="preserve">
     <value>C#</value>
     <comment>Settings: the name of the page Editor | Code Style | C# in its tree, its heading and wherever a message names it.</comment>
@@ -2463,6 +2495,10 @@
   <data name="CSharpCodeStylePageAbout" xml:space="preserve">
     <value>Which formatter lays C# out, and laying a statement or block out as you type it</value>
     <comment>Settings: what the page Editor | Code Style | C# is for, under its link on the page above it.</comment>
+  </data>
+  <data name="CSharpFileLayoutPageAbout" xml:space="preserve">
+    <value>Enable C# member reordering and define the ordered rules used by Code Cleanup</value>
+    <comment>Settings: what the page Editor | File Layout | C# is for, under its link on the page above it.</comment>
   </data>
   <data name="XamlCodeStylePage" xml:space="preserve">
     <value>XAML</value>

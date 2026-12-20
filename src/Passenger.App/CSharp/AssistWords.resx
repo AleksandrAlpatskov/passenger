@@ -12,6 +12,21 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ReorderedMembers" xml:space="preserve">
+    <value>reordered C# members</value>
+  </data>
+  <data name="MembersLeftForSafety" xml:space="preserve">
+    <value>left some member order unchanged for safety</value>
+  </data>
+  <data name="InvalidMemberLayout" xml:space="preserve">
+    <value>C# member layout rules are invalid; check them in Settings.</value>
+  </data>
+  <data name="MemberLayoutChangedMeanwhile" xml:space="preserve">
+    <value>Could not reorder C# members because the file changed or closed while it was being read.</value>
+  </data>
+  <data name="MemberLayoutUnread" xml:space="preserve">
+    <value>Could not read the C# file to reorder its members.</value>
+  </data>
   <data name="RenamedLeaving" xml:space="preserve">
     <value>{renamed}, leaving {places, plural, one {# place it can't see as it is} other {# places it can't see as they are}} ({where})</value>
     <comment>A GDScript rename made, and the places in scripts it could not read that may name what it renamed, listed in brackets.</comment>

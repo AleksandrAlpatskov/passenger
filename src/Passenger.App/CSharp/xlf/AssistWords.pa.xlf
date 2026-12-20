@@ -2,6 +2,31 @@
 <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
   <file datatype="xml" source-language="en" target-language="pa" original="../AssistWords.resx">
     <body>
+      <trans-unit id="ReorderedMembers">
+        <source>reordered C# members</source>
+        <target state="translated" state-qualifier="leveraged-mt">C# ਮੈਂਬਰਾਂ ਦਾ ਕ੍ਰਮ ਬਦਲਿਆ</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="MembersLeftForSafety">
+        <source>left some member order unchanged for safety</source>
+        <target state="translated" state-qualifier="leveraged-mt">ਸੁਰੱਖਿਆ ਲਈ ਕੁਝ ਮੈਂਬਰਾਂ ਦਾ ਕ੍ਰਮ ਰੱਖਿਆ</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="InvalidMemberLayout">
+        <source>C# member layout rules are invalid; check them in Settings.</source>
+        <target state="translated" state-qualifier="leveraged-mt">C# ਮੈਂਬਰ ਕ੍ਰਮ ਦੇ ਨਿਯਮ ਅਵੈਧ ਹਨ; ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਜਾਂਚੋ।</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="MemberLayoutChangedMeanwhile">
+        <source>Could not reorder C# members because the file changed or closed while it was being read.</source>
+        <target state="translated" state-qualifier="leveraged-mt">C# ਮੈਂਬਰਾਂ ਦਾ ਕ੍ਰਮ ਨਹੀਂ ਬਦਲ ਸਕਿਆ ਕਿਉਂਕਿ ਪੜ੍ਹਦੇ ਸਮੇਂ ਫ਼ਾਈਲ ਬਦਲ ਗਈ ਜਾਂ ਬੰਦ ਹੋ ਗਈ।</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="MemberLayoutUnread">
+        <source>Could not read the C# file to reorder its members.</source>
+        <target state="translated" state-qualifier="leveraged-mt">ਮੈਂਬਰਾਂ ਦਾ ਕ੍ਰਮ ਬਦਲਣ ਲਈ C# ਫ਼ਾਈਲ ਨਹੀਂ ਪੜ੍ਹ ਸਕਿਆ।</target>
+        <note />
+      </trans-unit>
       <trans-unit id="RenamedLeaving">
         <source>{renamed}, leaving {places, plural, one {# place it can't see as it is} other {# places it can't see as they are}} ({where})</source>
         <target state="translated" state-qualifier="leveraged-mt">{renamed}, {places, plural, one {# ਅਜਿਹੀ ਥਾਂ ਛੱਡਦੇ ਹੋਏ ਜਿਸ ਨੂੰ ਇਹ ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਨਹੀਂ ਵੇਖ ਸਕਦਾ} other {# ਅਜਿਹੀਆਂ ਥਾਵਾਂ ਛੱਡਦੇ ਹੋਏ ਜਿਨ੍ਹਾਂ ਨੂੰ ਇਹ ਜਿਵੇਂ ਹਨ ਉਵੇਂ ਨਹੀਂ ਵੇਖ ਸਕਦਾ}} ({where})</target>

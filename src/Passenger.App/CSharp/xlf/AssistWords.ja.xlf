@@ -2,6 +2,31 @@
 <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
   <file datatype="xml" source-language="en" target-language="ja" original="../AssistWords.resx">
     <body>
+      <trans-unit id="ReorderedMembers">
+        <source>reordered C# members</source>
+        <target state="translated" state-qualifier="leveraged-mt">C# メンバーを並べ替えました</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="MembersLeftForSafety">
+        <source>left some member order unchanged for safety</source>
+        <target state="translated" state-qualifier="leveraged-mt">安全のため一部のメンバー順を維持しました</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="InvalidMemberLayout">
+        <source>C# member layout rules are invalid; check them in Settings.</source>
+        <target state="translated" state-qualifier="leveraged-mt">C# メンバーの配置ルールが無効です。設定で確認してください。</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="MemberLayoutChangedMeanwhile">
+        <source>Could not reorder C# members because the file changed or closed while it was being read.</source>
+        <target state="translated" state-qualifier="leveraged-mt">読み取り中にファイルが変更または閉じられたため、C# メンバーを並べ替えられませんでした。</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="MemberLayoutUnread">
+        <source>Could not read the C# file to reorder its members.</source>
+        <target state="translated" state-qualifier="leveraged-mt">メンバーを並べ替えるために C# ファイルを読み取れませんでした。</target>
+        <note />
+      </trans-unit>
       <trans-unit id="RenamedLeaving">
         <source>{renamed}, leaving {places, plural, one {# place it can't see as it is} other {# places it can't see as they are}} ({where})</source>
         <target state="translated" state-qualifier="leveraged-mt">{renamed}。ただし、現状を確認できない{places, plural, other {# か所}}はそのままにしました ({where})</target>

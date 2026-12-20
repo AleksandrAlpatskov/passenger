@@ -2,6 +2,31 @@
 <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
   <file datatype="xml" source-language="en" target-language="it" original="../AssistWords.resx">
     <body>
+      <trans-unit id="ReorderedMembers">
+        <source>reordered C# members</source>
+        <target state="translated" state-qualifier="leveraged-mt">membri C# riordinati</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="MembersLeftForSafety">
+        <source>left some member order unchanged for safety</source>
+        <target state="translated" state-qualifier="leveraged-mt">ordine di alcuni membri mantenuto per sicurezza</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="InvalidMemberLayout">
+        <source>C# member layout rules are invalid; check them in Settings.</source>
+        <target state="translated" state-qualifier="leveraged-mt">Le regole di ordinamento dei membri C# non sono valide; controllale nelle impostazioni.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="MemberLayoutChangedMeanwhile">
+        <source>Could not reorder C# members because the file changed or closed while it was being read.</source>
+        <target state="translated" state-qualifier="leveraged-mt">Impossibile riordinare i membri C# perché il file è cambiato o è stato chiuso durante la lettura.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="MemberLayoutUnread">
+        <source>Could not read the C# file to reorder its members.</source>
+        <target state="translated" state-qualifier="leveraged-mt">Impossibile leggere il file C# per riordinare i membri.</target>
+        <note />
+      </trans-unit>
       <trans-unit id="RenamedLeaving">
         <source>{renamed}, leaving {places, plural, one {# place it can't see as it is} other {# places it can't see as they are}} ({where})</source>
         <target state="translated" state-qualifier="leveraged-mt">{renamed}, lasciando {places, plural, one {# punto che non può vedere com’è} many {# di punti che non può vedere come sono} other {# punti che non può vedere come sono}} ({where})</target>

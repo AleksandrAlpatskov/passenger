@@ -547,6 +547,41 @@
         <target state="translated" state-qualifier="leveraged-mt">C# フォーマッタ</target>
         <note>Settings row label: CSharpFormatter.</note>
       </trans-unit>
+      <trans-unit id="ReorderCSharpMembersLabel">
+        <source>Reorder C# members on cleanup and save</source>
+        <target state="needs-review-translation" state-qualifier="leveraged-mt">コードクリーンアップで C# メンバーを並べ替える</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ReorderCSharpMembersNote">
+        <source>Orders members by the rules below when Code Cleanup runs or an explicit Save or Save All writes a changed C# file. Autosave never does. Initializer order takes precedence over the requested layout.</source>
+        <target state="needs-review-translation" state-qualifier="leveraged-mt">コードクリーンアップ時に以下のルールでメンバーを並べ替えます。初期化子の順序が優先されます。</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutLabel">
+        <source>C# member layout rules</source>
+        <target state="translated" state-qualifier="leveraged-mt">C# メンバーの配置ルール</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutNote">
+        <source>Paste member-layout XML here. Attribute checks are syntax-only, and interface checks match written base or explicit names. Inherited and Immediate are accepted but do not affect matching. RemoveRegions="All" replaces member-boundary regions. Initializer order still takes precedence.</source>
+        <target state="needs-review-translation" state-qualifier="leveraged-mt">メンバー配置の XML をここに貼り付けます。属性の判定は構文のみで行い、インターフェイスの判定は記述された基底名または明示名と照合します。Inherited、Immediate、RemoveRegions は受け入れられますが、動作には影響しません。初期化子の順序が引き続き優先されます。</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutEmptyPreset">
+        <source>Empty</source>
+        <target state="new">Empty</target>
+        <note>C# member-layout preset button: leaves members in their original order.</note>
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutDefaultPreset">
+        <source>Default</source>
+        <target state="new">Default</target>
+        <note>C# member-layout preset button.</note>
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutDefaultRegionsPreset">
+        <source>Default with regions</source>
+        <target state="new">Default with regions</target>
+        <note>C# member-layout preset button: creates #region blocks for selected member groups.</note>
+      </trans-unit>
       <trans-unit id="CSharpFormatterNote">
         <source>What lays C# out for Reformat Code, Code Cleanup and Reformat on save, in the editor and over what the Explorer has chosen. Passenger's own: the C# language server, at once, a selection alone where one is chosen. dotnet format: the folder's .NET SDK runs dotnet format on the file's project or the solution, reading each .editorconfig as the build does, and the editor takes what it wrote, in the file's own line breaks, as one undoable step; Reformat Code fixes whitespace, Code Cleanup also the code style and analyzer findings set to warning or above. It saves the file first, lays out the whole file, and runs only in a trusted folder.</source>
         <target state="translated" state-qualifier="leveraged-mt">コードの再フォーマット、コードのクリーンアップ、保存時の再フォーマットで C# をレイアウトするものです (エディター内とエクスプローラーで選択したもの)。Passenger 独自: C# 言語サーバーが即座に行い、選択範囲があればそこだけを対象にします。dotnet format: フォルダーの .NET SDK がファイルのプロジェクトまたはソリューションに対して dotnet format を実行し、ビルドと同様に各 .editorconfig を読み込みます。エディターは書き出された内容をファイル本来の改行で、元に戻せる 1 つの手順として取り込みます。コードの再フォーマットは空白を、コードのクリーンアップはコード スタイルと警告以上に設定されたアナライザーの指摘も修正します。先にファイルを保存し、ファイル全体をレイアウトし、信頼済みフォルダーでのみ実行されます。</target>
@@ -3057,6 +3092,16 @@
         <target state="translated" state-qualifier="leveraged-mt">コード スタイル</target>
         <note>Settings: the name of the page Editor | Code Style in its tree, its heading and wherever a message names it.</note>
       </trans-unit>
+      <trans-unit id="FileLayoutPage">
+        <source>File Layout</source>
+        <target state="translated" state-qualifier="leveraged-mt">ファイル レイアウト</target>
+        <note>Settings: the name of the page Editor | File Layout in its tree, its heading and wherever a message names it.</note>
+      </trans-unit>
+      <trans-unit id="FileLayoutPageAbout">
+        <source>Order members by language-specific rules</source>
+        <target state="translated" state-qualifier="leveraged-mt">言語固有のルールでメンバーを並べ替える</target>
+        <note>Settings: what the page Editor | File Layout is for, under its heading.</note>
+      </trans-unit>
       <trans-unit id="CSharpCodeStylePage">
         <source>C#</source>
         <target state="translated" state-qualifier="leveraged-mt">C#</target>
@@ -3066,6 +3111,11 @@
         <source>Which formatter lays C# out, and laying a statement or block out as you type it</source>
         <target state="translated" state-qualifier="leveraged-mt">C# をレイアウトするフォーマッタと、入力時のステートメントやブロックのレイアウト</target>
         <note>Settings: what the page Editor | Code Style | C# is for, under its link on the page above it.</note>
+      </trans-unit>
+      <trans-unit id="CSharpFileLayoutPageAbout">
+        <source>Enable C# member reordering and define the ordered rules used by Code Cleanup</source>
+        <target state="translated" state-qualifier="leveraged-mt">C# メンバーの並べ替えを有効にし、Code Cleanup で使うルールを定義します</target>
+        <note>Settings: what the page Editor | File Layout | C# is for, under its link on the page above it.</note>
       </trans-unit>
       <trans-unit id="XamlCodeStylePage">
         <source>XAML</source>

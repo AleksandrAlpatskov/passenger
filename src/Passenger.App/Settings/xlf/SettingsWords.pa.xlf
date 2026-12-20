@@ -547,6 +547,41 @@
         <target state="translated" state-qualifier="leveraged-mt">C# ਫਾਰਮੈਟਰ</target>
         <note>Settings row label: CSharpFormatter.</note>
       </trans-unit>
+      <trans-unit id="ReorderCSharpMembersLabel">
+        <source>Reorder C# members on cleanup and save</source>
+        <target state="needs-review-translation" state-qualifier="leveraged-mt">ਕੋਡ ਕਲੀਨਅੱਪ ਵਿੱਚ C# ਮੈਂਬਰਾਂ ਦਾ ਕ੍ਰਮ ਬਦਲੋ</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ReorderCSharpMembersNote">
+        <source>Orders members by the rules below when Code Cleanup runs or an explicit Save or Save All writes a changed C# file. Autosave never does. Initializer order takes precedence over the requested layout.</source>
+        <target state="needs-review-translation" state-qualifier="leveraged-mt">ਕੋਡ ਕਲੀਨਅੱਪ ਦੌਰਾਨ ਹੇਠਲੇ ਨਿਯਮਾਂ ਅਨੁਸਾਰ ਮੈਂਬਰਾਂ ਦਾ ਕ੍ਰਮ ਬਣਾਉਂਦਾ ਹੈ। ਸ਼ੁਰੂਆਤੀ ਮੁੱਲਾਂ ਦਾ ਕ੍ਰਮ ਪਹਿਲਾਂ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ।</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutLabel">
+        <source>C# member layout rules</source>
+        <target state="translated" state-qualifier="leveraged-mt">C# ਮੈਂਬਰ ਕ੍ਰਮ ਦੇ ਨਿਯਮ</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutNote">
+        <source>Paste member-layout XML here. Attribute checks are syntax-only, and interface checks match written base or explicit names. Inherited and Immediate are accepted but do not affect matching. RemoveRegions="All" replaces member-boundary regions. Initializer order still takes precedence.</source>
+        <target state="needs-review-translation" state-qualifier="leveraged-mt">ਮੈਂਬਰ ਲੇਆਉਟ ਦਾ XML ਇੱਥੇ ਪੇਸਟ ਕਰੋ। ਐਟ੍ਰਿਬਿਊਟ ਦੀ ਜਾਂਚ ਸਿਰਫ਼ ਸਿੰਟੈਕਸ ਅਨੁਸਾਰ ਹੁੰਦੀ ਹੈ ਅਤੇ ਇੰਟਰਫੇਸ ਦੀ ਜਾਂਚ ਲਿਖੇ ਬੇਸ ਜਾਂ ਸਪਸ਼ਟ ਨਾਂਵਾਂ ਨਾਲ ਮਿਲਦੀ ਹੈ। Inherited, Immediate ਅਤੇ RemoveRegions ਸਵੀਕਾਰ ਹੁੰਦੇ ਹਨ ਪਰ ਵਿਹਾਰ ਨਹੀਂ ਬਦਲਦੇ। ਸ਼ੁਰੂਆਤੀਕਰਨ ਦਾ ਕ੍ਰਮ ਫਿਰ ਵੀ ਪਹਿਲਾਂ ਹੈ।</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutEmptyPreset">
+        <source>Empty</source>
+        <target state="new">Empty</target>
+        <note>C# member-layout preset button: leaves members in their original order.</note>
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutDefaultPreset">
+        <source>Default</source>
+        <target state="new">Default</target>
+        <note>C# member-layout preset button.</note>
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutDefaultRegionsPreset">
+        <source>Default with regions</source>
+        <target state="new">Default with regions</target>
+        <note>C# member-layout preset button: creates #region blocks for selected member groups.</note>
+      </trans-unit>
       <trans-unit id="CSharpFormatterNote">
         <source>What lays C# out for Reformat Code, Code Cleanup and Reformat on save, in the editor and over what the Explorer has chosen. Passenger's own: the C# language server, at once, a selection alone where one is chosen. dotnet format: the folder's .NET SDK runs dotnet format on the file's project or the solution, reading each .editorconfig as the build does, and the editor takes what it wrote, in the file's own line breaks, as one undoable step; Reformat Code fixes whitespace, Code Cleanup also the code style and analyzer findings set to warning or above. It saves the file first, lays out the whole file, and runs only in a trusted folder.</source>
         <target state="translated" state-qualifier="leveraged-mt">ਕੋਡ ਮੁੜ ਫਾਰਮੈਟ ਕਰੋ, ਕੋਡ ਕਲੀਨਅੱਪ ਅਤੇ ਸੰਭਾਲਣ 'ਤੇ ਮੁੜ ਫਾਰਮੈਟ ਕਰੋ ਲਈ C# ਨੂੰ ਕੌਣ ਤਰਤੀਬ ਦਿੰਦਾ ਹੈ, ਐਡੀਟਰ ਵਿੱਚ ਅਤੇ ਐਕਸਪਲੋਰਰ ਵਿੱਚ ਚੁਣੇ 'ਤੇ। Passenger ਦਾ ਆਪਣਾ: C# ਲੈਂਗੂਏਜ ਸਰਵਰ, ਤੁਰੰਤ, ਚੁਣਿਆ ਹੋਵੇ ਤਾਂ ਸਿਰਫ਼ ਚੋਣ। dotnet format: ਫੋਲਡਰ ਦਾ .NET SDK ਫ਼ਾਈਲ ਦੇ ਪ੍ਰੋਜੈਕਟ ਜਾਂ ਸੋਲਿਊਸ਼ਨ 'ਤੇ dotnet format ਚਲਾਉਂਦਾ ਹੈ, ਹਰ .editorconfig ਨੂੰ ਬਿਲਡ ਵਾਂਗ ਪੜ੍ਹਦੇ ਹੋਏ, ਅਤੇ ਐਡੀਟਰ ਉਸ ਦਾ ਲਿਖਿਆ ਫ਼ਾਈਲ ਦੇ ਆਪਣੇ ਲਾਈਨ ਬ੍ਰੇਕਾਂ ਵਿੱਚ, ਇੱਕ ਅਣਕੀਤਾ ਹੋਣਯੋਗ ਕਦਮ ਵਜੋਂ ਲੈਂਦਾ ਹੈ; ਕੋਡ ਮੁੜ ਫਾਰਮੈਟ ਕਰੋ ਵ੍ਹਾਈਟਸਪੇਸ ਠੀਕ ਕਰਦਾ ਹੈ, ਕੋਡ ਕਲੀਨਅੱਪ ਕੋਡ ਸਟਾਈਲ ਅਤੇ ਚਿਤਾਵਨੀ ਜਾਂ ਉਸ ਤੋਂ ਉੱਪਰ ਸੈੱਟ ਐਨਾਲਾਈਜ਼ਰ ਖੋਜਾਂ ਵੀ। ਇਹ ਪਹਿਲਾਂ ਫ਼ਾਈਲ ਸੰਭਾਲਦਾ ਹੈ, ਪੂਰੀ ਫ਼ਾਈਲ ਤਰਤੀਬ ਦਿੰਦਾ ਹੈ, ਅਤੇ ਸਿਰਫ਼ ਭਰੋਸੇਯੋਗ ਫੋਲਡਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ।</target>
@@ -3057,6 +3092,16 @@
         <target state="translated" state-qualifier="leveraged-mt">ਕੋਡ ਸਟਾਈਲ</target>
         <note>Settings: the name of the page Editor | Code Style in its tree, its heading and wherever a message names it.</note>
       </trans-unit>
+      <trans-unit id="FileLayoutPage">
+        <source>File Layout</source>
+        <target state="translated" state-qualifier="leveraged-mt">ਫ਼ਾਈਲ ਲੇਆਉਟ</target>
+        <note>Settings: the name of the page Editor | File Layout in its tree, its heading and wherever a message names it.</note>
+      </trans-unit>
+      <trans-unit id="FileLayoutPageAbout">
+        <source>Order members by language-specific rules</source>
+        <target state="translated" state-qualifier="leveraged-mt">ਭਾਸ਼ਾ-ਵਿਸ਼ੇਸ਼ ਨਿਯਮਾਂ ਅਨੁਸਾਰ ਮੈਂਬਰਾਂ ਨੂੰ ਕ੍ਰਮਬੱਧ ਕਰੋ</target>
+        <note>Settings: what the page Editor | File Layout is for, under its heading.</note>
+      </trans-unit>
       <trans-unit id="CSharpCodeStylePage">
         <source>C#</source>
         <target state="translated" state-qualifier="leveraged-mt">C#</target>
@@ -3066,6 +3111,11 @@
         <source>Which formatter lays C# out, and laying a statement or block out as you type it</source>
         <target state="translated" state-qualifier="leveraged-mt">ਕਿਹੜਾ ਫਾਰਮੈਟਰ C# ਨੂੰ ਤਰਤੀਬ ਦਿੰਦਾ ਹੈ, ਅਤੇ ਟਾਈਪ ਕਰਦੇ ਸਮੇਂ ਸਟੇਟਮੈਂਟ ਜਾਂ ਬਲਾਕ ਨੂੰ ਤਰਤੀਬ ਦੇਣਾ</target>
         <note>Settings: what the page Editor | Code Style | C# is for, under its link on the page above it.</note>
+      </trans-unit>
+      <trans-unit id="CSharpFileLayoutPageAbout">
+        <source>Enable C# member reordering and define the ordered rules used by Code Cleanup</source>
+        <target state="translated" state-qualifier="leveraged-mt">C# ਮੈਂਬਰਾਂ ਦੀ ਮੁੜ-ਤਰਤੀਬ ਚਾਲੂ ਕਰੋ ਅਤੇ Code Cleanup ਲਈ ਨਿਯਮ ਪਰਿਭਾਸ਼ਿਤ ਕਰੋ</target>
+        <note>Settings: what the page Editor | File Layout | C# is for, under its link on the page above it.</note>
       </trans-unit>
       <trans-unit id="XamlCodeStylePage">
         <source>XAML</source>

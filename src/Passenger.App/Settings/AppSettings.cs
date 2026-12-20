@@ -225,6 +225,12 @@ public sealed record AppSettings : IStateDocument<AppSettings>
     /// language server's) at first.</summary>
     public CSharpFormatter CSharpFormatter { get; init; }
 
+    /// <summary>Whether Code Cleanup orders C# members by the person's layout rules.</summary>
+    public bool ReorderCSharpMembers { get; init; }
+
+    /// <summary>The XML member layout applied by Code Cleanup.</summary>
+    public string CSharpMemberLayout { get; init; } = global::Passenger.Languages.CSharp.MemberLayout.DefaultXml;
+
     /// <summary>"Ensure a final line break on save": every save, autosave too, ends a file with a line break where no
     /// .editorconfig sets <c>insert_final_newline</c> for it.</summary>
     public bool EnsureFinalLineBreak { get; init; }
@@ -831,6 +837,7 @@ public sealed record AppSettings : IStateDocument<AppSettings>
             PrettierPackage = string.IsNullOrWhiteSpace(PrettierPackage) ? null : PrettierPackage.Trim(),
             PrettierFiles = string.IsNullOrWhiteSpace(PrettierFiles) ? defaults.PrettierFiles : PrettierFiles.Trim(),
             SoftWrapFiles = SoftWrapFiles ?? defaults.SoftWrapFiles,
+            CSharpMemberLayout = CSharpMemberLayout ?? defaults.CSharpMemberLayout,
             XamlFormat = (XamlFormat ?? defaults.XamlFormat).Clamped(),
             GDScriptFormat = (GDScriptFormat ?? defaults.GDScriptFormat).Clamped(),
             AgentFolders = [.. (AgentFolders ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Distinct(Passenger.Core.PathNames.Comparer)],

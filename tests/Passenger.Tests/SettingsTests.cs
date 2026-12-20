@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
@@ -16,6 +17,7 @@ using Passenger.App.State;
 using Passenger.App.Workspace;
 using Passenger.Core;
 using Passenger.Editor;
+using Passenger.Text;
 
 namespace Passenger.Tests;
 
@@ -891,6 +893,7 @@ public sealed class SettingsTests : IDisposable
             "Languages and Frameworks", "Agents"];
         Assert.Equal(top, dialog.Listed);
         Assert.Equal("Settings | Editor | Code Style | GDScript", SettingsDialog.PlaceOfPage(SettingsDialog.GDScriptCodeStylePage));
+        Assert.Equal("Settings | Editor | File Layout | C#", SettingsDialog.PlaceOfPage(SettingsDialog.CSharpFileLayoutPage));
         // A page with no rows of its own lists those under it, each saying what it is for.
         string[] unsaid = [.. SettingsDialog.EveryPage.Except(dialog.Pages).SelectMany(group => SettingsDialog.EveryPage.Where(p => SettingsDialog.ParentOf(p) == group))
             .Where(p => SettingsDialog.AboutOf(p) is null)];
@@ -943,6 +946,48 @@ public sealed class SettingsTests : IDisposable
         Ui.Settle();
         Assert.True(dialog.Page == SettingsDialog.XamlCodeStylePage && dialog.Listed.Contains("    XAML") && dialog.Listed.Contains("  Web") && !dialog.Listed.Contains("  Build"),
             $"The search cleared left {dialog.Page} chosen under {string.Join(", ", dialog.Listed)}, where the pages opened before it stay open and its page shows");
+        dialog.Page = SettingsDialog.CSharpFileLayoutPage;
+        Ui.Settle();
+        CheckBox reorder = Assert.Single(dialog.GetVisualDescendants().OfType<CheckBox>());
+        Button[] presets = [.. dialog.GetVisualDescendants().OfType<Button>().Where(button => button.Name?.StartsWith("CSharpMemberLayout", StringComparison.Ordinal) == true)];
+        CodeEditor layout = Assert.Single(dialog.GetVisualDescendants().OfType<CodeEditor>());
+        Assert.False(dialog.Rows.IsVisible, "The C# layout editor fills the page instead of appearing as a settings row");
+        Assert.True(layout.Bounds.Height >= 400, $"The layout editor fills nearly the whole page, but its height is {layout.Bounds.Height}");
+        Assert.True(reorder.Bounds.Bottom <= layout.Bounds.Top, "The enable switch stands above the layout editor");
+        Assert.Equal(3, presets.Length);
+        Button emptyPreset = presets.Single(button => button.Name == "CSharpMemberLayoutEmpty");
+        Button defaultPreset = presets.Single(button => button.Name == "CSharpMemberLayoutDefault");
+        Button regionsPreset = presets.Single(button => button.Name == "CSharpMemberLayoutDefaultRegions");
+        Ui.Click(emptyPreset);
+        Ui.Settle();
+        Assert.Equal(string.Empty, layout.Document.Snapshot.ToString());
+        Ui.Click(regionsPreset);
+        Ui.Settle();
+        Assert.Contains("Region.GroupBy", layout.Document.Snapshot.ToString(), StringComparison.Ordinal);
+        Ui.Click(defaultPreset);
+        Ui.Settle();
+        TextSnapshot layoutSnapshot = layout.Document.Snapshot;
+        const string root = "<Patterns";
+        int patterns = layoutSnapshot.ToString().IndexOf(root, StringComparison.Ordinal);
+        Assert.True(patterns >= 0 && layout.Highlighter?.GetSpans(layoutSnapshot, patterns, root.Length)
+            .Any(span => span.Kind == TokenKind.Tag && span.Start <= patterns && span.End > patterns) == true,
+            "The XML layout editor colours its root element with the XML grammar");
+        Ui.Click(layout);
+        string modifier = OperatingSystem.IsMacOS() ? "meta" : "control";
+        Ui.Press(dialog, $"{modifier} A");
+        Ui.Press(dialog, $"{modifier} C");
+        Ui.WaitFor(() => Ui.Await(dialog.Clipboard!.TryGetTextAsync(), "the copied layout") == layoutSnapshot.ToString(),
+            "select all and copy put the layout on the clipboard");
+        const string custom = "<Patterns />";
+        Ui.Await(dialog.Clipboard!.SetTextAsync(custom), "the custom layout on the clipboard");
+        Ui.Press(dialog, $"{modifier} V");
+        Ui.WaitFor(() => layout.Document.Snapshot.ToString() == custom, "paste replaces the selected layout");
+        Ui.Click(emptyPreset);
+        Ui.Settle();
+        Assert.Equal(string.Empty, layout.Document.Snapshot.ToString());
+        dialog.Page = SettingsDialog.CSharpCodeStylePage;
+        Ui.Settle();
+        Assert.False(dialog.Shown.Contains("Reorder C# members on cleanup and save"), "Member reordering is not part of C# Code Style");
 
         int made = dialog.RowsMade;
         dialog.Query = "split right";
@@ -969,12 +1014,16 @@ public sealed class SettingsTests : IDisposable
             $"A search keeping nothing said [{string.Join(", ", said.Select(e => $"{e.Text} {e.Offered}"))}], where the page's place says Nothing matches once with Clear Search under it");
         Ui.Click(said[0].GetVisualDescendants().OfType<Button>().Single(b => b.IsEffectivelyVisible));
         Assert.True(dialog.Query.Length == 0 && dialog.Pages.Count > 1, $"Clear Search left the search '{dialog.Query}' over {dialog.Pages.Count} pages");
-        // Every page of its own rows says first, under its heading, what it is for, once: the Keymap page over its keymap's choice.
+        // Every ordinary settings page says what it is for; the full-page C# editor uses the space for its switch and XML.
         string[] silent = [.. dialog.Pages.Where(p => SettingsDialog.AboutOf(p) is null)];
         Assert.True(silent.Length == 0, $"{string.Join(", ", silent)} would open on rows with nothing said of what the page is for");
         Control right = (Control)dialog.Rows.Parent!.Parent!;
         foreach (string page in dialog.Pages)
         {
+            if (page == SettingsDialog.CSharpFileLayoutPage)
+            {
+                continue;
+            }
             dialog.Page = page;
             Ui.Settle();
             string about = SettingsDialog.AboutOf(page)!.Shown;
@@ -1590,6 +1639,10 @@ public sealed class SettingsTests : IDisposable
                 {
                     dialog.Page = page;
                     Ui.Settle();
+                    if (!dialog.Rows.IsVisible)
+                    {
+                        continue;
+                    }
                     ScrollViewer scroll = dialog.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Content is StackPanel && s.IsEffectivelyVisible);
                     ScrollBar bar = scroll.GetVisualDescendants().OfType<ScrollBar>().First(b => b.Orientation == Avalonia.Layout.Orientation.Vertical);
                     scrolled |= bar.IsEffectivelyVisible;

@@ -472,6 +472,34 @@ public sealed class LinesSetting(Func<AppSettings, string> get, Func<AppSettings
     private string[] Parts(string text) => text.Split(separator, Split);
 }
 
+/// <summary>A multi-line text kept verbatim, for structured text whose whitespace is significant.</summary>
+public sealed class TextSetting(Func<AppSettings, string> get, Func<AppSettings, string, AppSettings> set, double height, SettingRow row,
+    Func<AppSettings, string?>? refused = null) : Setting(row)
+{
+    public override Control Editor(AppSettings now, Action<Func<AppSettings, AppSettings>> change)
+    {
+        TextBox text = new()
+        {
+            Text = get(now),
+            AcceptsReturn = true,
+            MaxWidth = OptionRow.EditorWidth,
+            Height = height,
+        };
+        ScrollViewer.SetHorizontalScrollBarVisibility(text, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
+        TypedText.Hear(text, () => change(settings => set(settings, text.Text ?? string.Empty)));
+        return text;
+    }
+
+    public override AppSettings Clamp(AppSettings settings) => settings;
+
+    public override AppSettings Other(AppSettings settings) => set(settings, $"{get(settings)}\n ");
+
+    public override string? Refused(AppSettings was, AppSettings now) =>
+        refused is not null && get(now) != get(was) && refused(now) is { } why
+            ? $"{Row!.Label.English} ({SettingsDialog.PlaceOfPage(Row.Page)}) {why}"
+            : null;
+}
+
 /// <summary>A font family by name (<paramref name="property"/>'s), chosen from a drop-down of what <paramref name="fonts"/>
 /// offers (the carried font, any choices of its own, the installed families it takes), each named in its own face, the
 /// list filled once the installed ones are found off the UI thread; null for the first choice, <paramref name="none"/>'s

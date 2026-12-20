@@ -547,6 +547,41 @@
         <target state="translated" state-qualifier="leveraged-mt">C#-Formatierer</target>
         <note>Settings row label: CSharpFormatter.</note>
       </trans-unit>
+      <trans-unit id="ReorderCSharpMembersLabel">
+        <source>Reorder C# members on cleanup and save</source>
+        <target state="needs-review-translation" state-qualifier="leveraged-mt">C#-Member bei der Codebereinigung anordnen</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ReorderCSharpMembersNote">
+        <source>Orders members by the rules below when Code Cleanup runs or an explicit Save or Save All writes a changed C# file. Autosave never does. Initializer order takes precedence over the requested layout.</source>
+        <target state="needs-review-translation" state-qualifier="leveraged-mt">Ordnet Member bei der Codebereinigung nach den folgenden Regeln. Die Reihenfolge der Initialisierer hat Vorrang.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutLabel">
+        <source>C# member layout rules</source>
+        <target state="translated" state-qualifier="leveraged-mt">Regeln für die Anordnung von C#-Membern</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutNote">
+        <source>Paste member-layout XML here. Attribute checks are syntax-only, and interface checks match written base or explicit names. Inherited and Immediate are accepted but do not affect matching. RemoveRegions="All" replaces member-boundary regions. Initializer order still takes precedence.</source>
+        <target state="needs-review-translation" state-qualifier="leveraged-mt">Fügen Sie hier XML für die Member-Anordnung ein. Attributprüfungen erfolgen syntaktisch; Schnittstellenprüfungen verwenden geschriebene Basis- oder explizite Namen. Inherited, Immediate und RemoveRegions werden akzeptiert, ändern das Verhalten aber nicht. Die Initialisierungsreihenfolge hat weiterhin Vorrang.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutEmptyPreset">
+        <source>Empty</source>
+        <target state="new">Empty</target>
+        <note>C# member-layout preset button: leaves members in their original order.</note>
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutDefaultPreset">
+        <source>Default</source>
+        <target state="new">Default</target>
+        <note>C# member-layout preset button.</note>
+      </trans-unit>
+      <trans-unit id="CSharpMemberLayoutDefaultRegionsPreset">
+        <source>Default with regions</source>
+        <target state="new">Default with regions</target>
+        <note>C# member-layout preset button: creates #region blocks for selected member groups.</note>
+      </trans-unit>
       <trans-unit id="CSharpFormatterNote">
         <source>What lays C# out for Reformat Code, Code Cleanup and Reformat on save, in the editor and over what the Explorer has chosen. Passenger's own: the C# language server, at once, a selection alone where one is chosen. dotnet format: the folder's .NET SDK runs dotnet format on the file's project or the solution, reading each .editorconfig as the build does, and the editor takes what it wrote, in the file's own line breaks, as one undoable step; Reformat Code fixes whitespace, Code Cleanup also the code style and analyzer findings set to warning or above. It saves the file first, lays out the whole file, and runs only in a trusted folder.</source>
         <target state="translated" state-qualifier="leveraged-mt">Was C# für „Code neu formatieren“, „Codebereinigung“ und „Beim Speichern neu formatieren“ formatiert, im Editor und für die Auswahl im Explorer. „Von Passenger“: der C#-Sprachserver, sofort, nur die Auswahl, wo eine besteht. „dotnet format“: Das .NET SDK des Ordners führt dotnet format für das Projekt der Datei oder die Projektmappe aus und liest dabei jede .editorconfig wie der Build; der Editor übernimmt, was es geschrieben hat, in den Zeilenumbrüchen der Datei, als einen Schritt, der sich rückgängig machen lässt; „Code neu formatieren“ korrigiert Leerraum, „Codebereinigung“ zusätzlich den Codestil und Analysetool-Befunde ab dem Schweregrad Warnung. Es speichert die Datei zuerst, formatiert die ganze Datei und läuft nur in einem vertrauenswürdigen Ordner.</target>
@@ -3057,6 +3092,16 @@
         <target state="translated" state-qualifier="leveraged-mt">Codestil</target>
         <note>Settings: the name of the page Editor | Code Style in its tree, its heading and wherever a message names it.</note>
       </trans-unit>
+      <trans-unit id="FileLayoutPage">
+        <source>File Layout</source>
+        <target state="translated" state-qualifier="leveraged-mt">Dateilayout</target>
+        <note>Settings: the name of the page Editor | File Layout in its tree, its heading and wherever a message names it.</note>
+      </trans-unit>
+      <trans-unit id="FileLayoutPageAbout">
+        <source>Order members by language-specific rules</source>
+        <target state="translated" state-qualifier="leveraged-mt">Mit sprachspezifischen Regeln anordnen</target>
+        <note>Settings: what the page Editor | File Layout is for, under its heading.</note>
+      </trans-unit>
       <trans-unit id="CSharpCodeStylePage">
         <source>C#</source>
         <target state="translated" state-qualifier="leveraged-mt">C#</target>
@@ -3066,6 +3111,11 @@
         <source>Which formatter lays C# out, and laying a statement or block out as you type it</source>
         <target state="translated" state-qualifier="leveraged-mt">Welcher Formatierer C# formatiert, und das Formatieren einer Anweisung oder eines Blocks während der Eingabe</target>
         <note>Settings: what the page Editor | Code Style | C# is for, under its link on the page above it.</note>
+      </trans-unit>
+      <trans-unit id="CSharpFileLayoutPageAbout">
+        <source>Enable C# member reordering and define the ordered rules used by Code Cleanup</source>
+        <target state="translated" state-qualifier="leveraged-mt">C#-Member neu ordnen und die Regeln für die Codebereinigung festlegen</target>
+        <note>Settings: what the page Editor | File Layout | C# is for, under its link on the page above it.</note>
       </trans-unit>
       <trans-unit id="XamlCodeStylePage">
         <source>XAML</source>

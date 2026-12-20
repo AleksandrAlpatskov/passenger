@@ -49,6 +49,7 @@ public static class Handlers
     public const string LibrarySourceHold = "Passenger.Roslyn.Extension.LibrarySourceHold";
     public const string LibraryDeclaration = "Passenger.Roslyn.Extension.LibraryDeclaration";
     public const string ParameterAliases = "Passenger.Roslyn.Extension.ParameterAliases";
+    public const string MemberLayoutSymbols = "Passenger.Roslyn.Extension.MemberLayoutSymbols";
     public const string TidyUsings = "Passenger.Roslyn.Extension.TidyUsings";
     public const string SymbolContainers = "Passenger.Roslyn.Extension.SymbolContainers";
     public const string WrittenPlaces = "Passenger.Roslyn.Extension.WrittenPlaces";
@@ -108,7 +109,7 @@ public static class Handlers
     [
         DescribeSignature, ChangeSignature, DescribeInterface, ExtractInterface, DescribeType, MoveTypeToFile, MoveTypeToNamespace,
         DescribeHierarchy, PullMembersUp, PushMembersDown, InterfacesLacking, DocumentTexts, DocumentsWritten, MadeEdits, MadePlaces, ServerWordings, EnglishWords, ReferencesRead, ReferencedFiles, GeneratorsRun, AspireProjectDeclaration, AspireCodeHelp, AspireReferenceFix, AspireRunResources,
-        AspireRename, AspireParameters, AspireNames, AspireRenameReads, ConnectionReads, WebRoutes, RouteBody, LocalizedReads, SymbolsNamed, SymbolAt, LibrarySymbolAt, LibraryDeclaredHere, LibraryUsages, LibraryHold, LibrarySourceHold, LibraryDeclaration, ParameterAliases, TidyUsings, SymbolContainers, WrittenPlaces,
+        AspireRename, AspireParameters, AspireNames, AspireRenameReads, ConnectionReads, WebRoutes, RouteBody, LocalizedReads, SymbolsNamed, SymbolAt, LibrarySymbolAt, LibraryDeclaredHere, LibraryUsages, LibraryHold, LibrarySourceHold, LibraryDeclaration, ParameterAliases, MemberLayoutSymbols, TidyUsings, SymbolContainers, WrittenPlaces,
         ComponentClass, GeneratedTexts, GeneratedNamed, GeneratedListed, PartialHalf, GeneratedParts, GeneratedDocuments, JsInteropCalls, GodotCode, GodotNames, GodotPaths, GodotKindStrings, GodotNameStrings, GodotFix, ToolkitRenames, GeneratedMembers,
         MauiExpressionCompletion, MauiExpressionSymbol, MauiXamlChecks, MauiExpressionUses, MauiExpressionHover, XamlCodeCompletion, XamlCodeSymbol, XamlCodeChecks, XamlCodeHover, XamlCodeUses,
         XamlCodeRename, XamlCodeSignatures,
@@ -762,6 +763,19 @@ public sealed record UsingsTidied(
     [property: JsonPropertyName("removed")] bool Removed,
     [property: JsonPropertyName("sorted")] bool Sorted,
     [property: JsonPropertyName("made")] Refactored Made);
+
+public sealed record MemberLayoutSymbolsAsked;
+
+public sealed record MemberLayoutSymbolsFound(
+    [property: JsonPropertyName("contentHash")] string ContentHash,
+    [property: JsonPropertyName("available")] bool Available,
+    [property: JsonPropertyName("symbols")] IReadOnlyList<MemberLayoutSymbol> Symbols);
+
+public sealed record MemberLayoutSymbol(
+    [property: JsonPropertyName("start")] int Start,
+    [property: JsonPropertyName("attributes")] IReadOnlyList<string> Attributes,
+    [property: JsonPropertyName("interfaces")] IReadOnlyList<string> Interfaces,
+    [property: JsonPropertyName("immediateInterfaces")] IReadOnlyList<string> ImmediateInterfaces);
 
 /// <summary>The aliases a parameter list names (<see cref="ParameterAliases"/>).</summary>
 public sealed record AliasesFound([property: JsonPropertyName("aliases")] IReadOnlyList<AliasFound> Aliases);

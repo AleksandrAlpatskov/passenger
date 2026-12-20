@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Passenger.App.ToolWindows;
 using Passenger.Core;
 using Passenger.Editor;
+using Passenger.Text;
 
 namespace Passenger.App.Settings;
 
@@ -30,7 +31,9 @@ public sealed partial class SettingsDialog : IdeWindow
     public const string CodeFoldingPage = "Code Folding";
     public const string SavingPage = "Saving";
     public const string CodeStylePage = "Code Style";
+    public const string FileLayoutPage = "File Layout";
     public const string CSharpCodeStylePage = "C#";
+    public const string CSharpFileLayoutPage = "C# File Layout";
     public const string XamlCodeStylePage = "XAML";
     public const string GDScriptCodeStylePage = "GDScript";
     public const string SqlCodeStylePage = "SQL";
@@ -74,6 +77,8 @@ public sealed partial class SettingsDialog : IdeWindow
         (XamlCodeStylePage, CodeStylePage, SettingsWords.XamlCodeStylePage, SettingsWords.XamlCodeStylePageAbout),
         (GDScriptCodeStylePage, CodeStylePage, SettingsWords.GDScriptCodeStylePage, SettingsWords.GDScriptCodeStylePageAbout),
         (SqlCodeStylePage, CodeStylePage, SettingsWords.SqlCodeStylePage, SettingsWords.SqlCodeStylePageAbout),
+        (FileLayoutPage, EditorPage, SettingsWords.FileLayoutPage, SettingsWords.FileLayoutPageAbout),
+        (CSharpFileLayoutPage, FileLayoutPage, SettingsWords.CSharpCodeStylePage, SettingsWords.CSharpFileLayoutPageAbout),
         (LiveTemplatesPage, EditorPage, SettingsWords.LiveTemplatesPage, SettingsWords.LiveTemplatesPageAbout), (PostfixPage, EditorPage, SettingsWords.PostfixPage, SettingsWords.PostfixPageAbout),
         (ExplorerPage, null, SettingsWords.ExplorerPage, SettingsWords.ExplorerPageAbout),
         (TerminalPage, null, SettingsWords.TerminalPage, SettingsWords.TerminalPageAbout),
@@ -198,6 +203,7 @@ public sealed partial class SettingsDialog : IdeWindow
     private HashSet<string>? openBeforeSearch;
     private readonly TextBlock heading;
     private readonly StackPanel body;
+    private readonly Grid fullPage = new() { IsVisible = false };
     private readonly EmptyState nothing;
 
     /// <summary>The page's room at its right: its gutter, where its scroll bar shows over the page, clear of what it shows.</summary>
@@ -274,7 +280,7 @@ public sealed partial class SettingsDialog : IdeWindow
         right.Children.Add(pageTop);
         Rows = new ScrollViewer { Content = body };
         // Where a search keeps nothing, it says so in the page's place, where the eye goes for what it found.
-        right.Children.Add(new Panel { Children = { Rows, nothing } });
+        right.Children.Add(new Panel { Children = { Rows, nothing, fullPage } });
         Content = DialogFooter.Page(new DockPanel { Children = { leftPane, right } }, DialogFooter.OkCancel(ok, () => Close(false), more: applyButton));
         Filter();
         Opened += (_, _) => Dispatcher.UIThread.Post(() => search.Focus(), DispatcherPriority.Loaded);
@@ -453,6 +459,18 @@ public sealed partial class SettingsDialog : IdeWindow
         body.Children.Clear();
         ShownWords.Set(heading, TextBlock.TextProperty, Page is { } shown ? NameOf(shown) : null);
         pageTop.Child = Page == KeymapPage ? keymapHeader : null;
+        Option? filling = options.FirstOrDefault(option => option.Page == Page && option.Kept && option.FillsPage);
+        fullPage.Children.Clear();
+        if (filling is not null)
+        {
+            fullPage.Children.Add(filling.Row);
+        }
+        fullPage.IsVisible = filling is not null;
+        Rows.IsVisible = filling is null;
+        if (filling is not null)
+        {
+            return;
+        }
         // Only the rows the search keeps, each made as it is first shown, a list's items (the keymap's actions) under its titles after the options.
         keymapList.Children.Clear();
         foreach (Option option in options.Where(o => o.Page == Page && o.Kept))
@@ -614,6 +632,8 @@ public sealed partial class SettingsDialog : IdeWindow
             // Its row stands among the Agents page's own, under the agents on this computer.
             [Declared.McpServer] = () => { },
             [Declared.Keymap] = AddKeymap,
+            [Declared.ReorderCSharpMembers] = () => { },
+            [Declared.CSharpMemberLayout] = () => { },
         };
         foreach (Setting setting in Declared.Every)
         {
@@ -634,6 +654,98 @@ public sealed partial class SettingsDialog : IdeWindow
             [SettingsWords.PostfixWords, .. Languages.CSharp.PostfixTemplates.All.SelectMany(t => (Words[])[Words.Verbatim(t.Name), t.Description, Words.Verbatim(t.Example)])]);
         AddPage(LiveTemplatesPage, () => Templates,
             [SettingsWords.LiveTemplatesWords, .. CSharp.LiveTemplates.BuiltIn.SelectMany(t => (Words[])[Words.Verbatim(t.Abbreviation), t.Described])]);
+        AddFillingPage(CSharpFileLayoutPage, CSharpMemberLayout,
+            [SettingsWords.ReorderCSharpMembersLabel, SettingsWords.CSharpMemberLayoutLabel, SettingsWords.CSharpMemberLayoutNote]);
+    }
+
+    private Control CSharpMemberLayout()
+    {
+        TextDocument layoutText = new(Working.CSharpMemberLayout);
+        string[] layouts = [string.Empty, Languages.CSharp.MemberLayout.DefaultXml, Languages.CSharp.MemberLayout.DefaultWithRegionsXml];
+        Button[] presets =
+        [
+            PresetButton("CSharpMemberLayoutEmpty", SettingsWords.CSharpMemberLayoutEmptyPreset, 0),
+            PresetButton("CSharpMemberLayoutDefault", SettingsWords.CSharpMemberLayoutDefaultPreset, 1),
+            PresetButton("CSharpMemberLayoutDefaultRegions", SettingsWords.CSharpMemberLayoutDefaultRegionsPreset, 2),
+        ];
+
+        Button PresetButton(string name, Words words, int choice)
+        {
+            Button button = new()
+            {
+                Name = name,
+                [ShownWords.ContentProperty] = words,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+            };
+            button.Click += (_, _) =>
+            {
+                string text = layouts[choice];
+                if (!string.Equals(layoutText.Snapshot.ToString(), text, StringComparison.Ordinal))
+                {
+                    TextEdit edit = TextEdit.Between(layoutText.Snapshot.ToString(), text);
+                    layoutText.Edit([edit], SelectionSet.Single(0), SelectionSet.Single(text.Length));
+                }
+            };
+            return button;
+        }
+
+        CheckBox enabled = new()
+        {
+            [ShownWords.ContentProperty] = SettingsWords.ReorderCSharpMembersLabel,
+            IsChecked = Working.ReorderCSharpMembers,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        ShownWords.Set(enabled, ToolTip.TipProperty, SettingsWords.ReorderCSharpMembersNote);
+        enabled.IsCheckedChanged += (_, _) => Change(settings => settings with { ReorderCSharpMembers = enabled.IsChecked == true });
+
+        CodeEditor layout = new()
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            FontSize = TypeRamp.Code,
+            LineCommentPrefix = null,
+            ShowErrorStripe = false,
+            Document = layoutText,
+            Keymap = actions.Keymap,
+        };
+        ShownWords.Set(layout, AutomationProperties.NameProperty, SettingsWords.CSharpMemberLayoutLabel);
+        ShownWords.Set(layout, ToolTip.TipProperty, SettingsWords.CSharpMemberLayoutNote);
+        ThemeLanguages.Follow(layout, Passenger.Languages.Language.Xml.Id);
+        layoutText.Changed += (_, _) =>
+        {
+            Change(settings => settings with { CSharpMemberLayout = layoutText.Snapshot.ToString() });
+        };
+        layout.AttachedToVisualTree += (_, _) => layout.Highlighter = Passenger.Languages.Highlighters.For(Passenger.Languages.Language.Xml, layoutText);
+        layout.DetachedFromVisualTree += (_, _) =>
+        {
+            IHighlighter? highlighter = layout.Highlighter;
+            layout.Highlighter = null;
+            (highlighter as IDisposable)?.Dispose();
+        };
+
+        Grid editor = new()
+        {
+            RowDefinitions = new RowDefinitions("Auto,Auto,*"),
+            RowSpacing = Gaps.Tight,
+            Margin = new Thickness(0, 0, Gutter, Edge),
+            Children =
+            {
+                new Grid
+                {
+                    Name = "CSharpMemberLayoutPresets",
+                    ColumnDefinitions = new ColumnDefinitions("*,*,*"),
+                    ColumnSpacing = Gaps.Tight,
+                    Children = { presets[0], presets[1], presets[2] },
+                },
+                enabled,
+                layout,
+            },
+        };
+        Grid.SetColumn(presets[1], 1);
+        Grid.SetColumn(presets[2], 2);
+        Grid.SetRow(enabled, 1);
+        Grid.SetRow(layout, 2);
+        return editor;
     }
 
     /// <summary>Whether the main menu merges with the window's title, where the system's title bars let it: greyed, saying
@@ -847,6 +959,9 @@ public sealed partial class SettingsDialog : IdeWindow
     /// as it is first shown, found by a search for any of its words.</summary>
     private void AddPage(string page, Func<Control> content, IReadOnlyList<Words> keywords) => options.Add(new Option(page, NameOf(page), content, keywords) { Lists = true });
 
+    private void AddFillingPage(string page, Func<Control> content, IReadOnlyList<Words> keywords) =>
+        options.Add(new Option(page, NameOf(page), content, keywords) { Lists = true, FillsPage = true });
+
     /// <summary>An option's row (<see cref="Add(string, Words, Func{Control}, Words, Words?, EditorConfigOver?)"/>) of an
     /// editor already made.</summary>
     private Option Add(string page, Words label, Control editor, Words keywords, Words? note = null, EditorConfigOver? over = null) =>
@@ -967,12 +1082,13 @@ public sealed partial class SettingsDialog : IdeWindow
 
         public string? Action { get; } = action;
 
-        /// <summary>Whether it is a page's own list (the live templates, the postfix templates), found by its items' words,
-        /// rather than a setting's row.</summary>
+        /// <summary>Whether it is a page's own content, rather than a setting's row.</summary>
         public bool Lists { get; init; }
 
+        public bool FillsPage { get; init; }
+
         /// <summary>Whether it is a setting's row: neither the keymap's action nor a page's own list.</summary>
-        public bool IsSetting => Action is null && !Lists;
+        public bool IsSetting => Action is null && (!Lists || FillsPage);
 
         public bool Kept { get; set; } = true;
 

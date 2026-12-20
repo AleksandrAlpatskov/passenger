@@ -1259,6 +1259,11 @@ public sealed class LspDocument : IDisposable
     public Task<Roslyn.Extension.UsingsTidied> TidyUsingsAsync(CancellationToken cancel = default) =>
         ExtensionAsync<Roslyn.Extension.UsingsTidied>(Roslyn.Extension.Handlers.TidyUsings, new Roslyn.Extension.UsingsAsked(), cancel);
 
+    /// <summary>The document's effective attributes and implemented interfaces for member-layout rules, from its semantic model.</summary>
+    public Task<Roslyn.Extension.MemberLayoutSymbolsFound> MemberLayoutSymbolsAsync(CancellationToken cancel = default) =>
+        ExtensionAsync<Roslyn.Extension.MemberLayoutSymbolsFound>(Roslyn.Extension.Handlers.MemberLayoutSymbols,
+            new Roslyn.Extension.MemberLayoutSymbolsAsked(), cancel);
+
     /// <summary>The uses of what the MVVM Toolkit makes of the field or method at an offset, with the names they take as it
     /// is renamed to <paramref name="name"/> (<see cref="Roslyn.Extension.ToolkitFound"/>); none for any other symbol.</summary>
     public Task<Roslyn.Extension.ToolkitFound> ToolkitRenamesAsync(int offset, string name, CancellationToken cancel = default) =>

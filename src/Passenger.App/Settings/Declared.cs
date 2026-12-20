@@ -1,6 +1,7 @@
 using System.Globalization;
 using Passenger.Core;
 using Passenger.Languages;
+using Passenger.Languages.CSharp;
 using Passenger.Vcs;
 using Passenger.Workspace.GDScript;
 using Passenger.Xaml.Features;
@@ -360,6 +361,15 @@ public static class Declared
         [(Settings.CSharpFormatter.Passenger, SettingsWords.CSharpFormatterPassengerChoice), (Settings.CSharpFormatter.DotnetFormat, SettingsWords.CSharpFormatterDotnetFormatChoice)],
         new(D.CSharpCodeStylePage, SettingsWords.CSharpFormatterLabel, SettingsWords.CSharpFormatterWords,
             SettingsWords.CSharpFormatterNote));
+
+    public static readonly ToggleSetting ReorderCSharpMembers = new(s => s.ReorderCSharpMembers, (s, v) => s with { ReorderCSharpMembers = v },
+        new(D.CSharpFileLayoutPage, SettingsWords.ReorderCSharpMembersLabel, SettingsWords.ReorderCSharpMembersLabel,
+            SettingsWords.ReorderCSharpMembersNote));
+
+    public static readonly TextSetting CSharpMemberLayout = new(s => s.CSharpMemberLayout, (s, v) => s with { CSharpMemberLayout = v },
+        210, new(D.CSharpFileLayoutPage, SettingsWords.CSharpMemberLayoutLabel, SettingsWords.CSharpMemberLayoutLabel,
+            SettingsWords.CSharpMemberLayoutNote),
+        refused: s => MemberLayout.TryRead(s.CSharpMemberLayout, out _, out string? why) ? null : why);
 
     public static readonly ToggleSetting FormatOnType = new(s => s.FormatOnType, (s, v) => s with { FormatOnType = v },
         new(D.CSharpCodeStylePage, SettingsWords.FormatOnTypeLabel, SettingsWords.FormatOnTypeWords,

@@ -1,11 +1,13 @@
 using System.Diagnostics;
 using Avalonia;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Passenger.App.Editors;
 using Passenger.App.Web;
 using Passenger.App.Workspace;
 using Passenger.App.Xaml;
 using Passenger.Core;
 using Passenger.Editor;
+using Passenger.Languages.CSharp;
 using Passenger.Languages.WinForms;
 using Passenger.Lsp;
 using Passenger.Roslyn.Extension;
@@ -1272,17 +1274,38 @@ internal sealed partial class CodeActions(AssistContext context, PopupPlacement 
         {
             context.Failed(ActionTitles.CodeCleanup, failed);
         }
+        catch (RefusedException refused)
+        {
+            context.Say(refused.Why);
+        }
     }
 
     /// <summary>What Code Cleanup says it did to a file.</summary>
     public static Words CleanedUp(IReadOnlyList<Words> done) => done.Count == 0 ? AssistWords.AlreadyClean : AssistWords.CleanedUpDid(done.Aggregate(AssistWords.CommaThen));
 
-    /// <summary>Code Cleanup on a C# file: the unnecessary usings removed, the usings sorted, then, unless
-    /// <paramref name="layOut"/> is false, the file reformatted by Settings' C# formatter; what it did, in the status bar's
-    /// words ("removed unused usings"), none when the file was clean.</summary>
+    /// <summary>Code Cleanup on a C# file: optional member ordering, the unnecessary usings removed, the usings sorted,
+    /// then, unless <paramref name="layOut"/> is false, the file reformatted by Settings' C# formatter; what it did,
+    /// in the status bar's words ("removed unused usings"), none when the file was clean.</summary>
     public async Task<IReadOnlyList<Words>> CleanUpAsync(LspDocument lsp, OpenDocument document, bool layOut = true)
     {
+        MemberLayout? layout = null;
+        if (context.ReorderCSharpMembers && !MemberLayout.TryRead(context.CSharpMemberLayout, out layout, out _))
+        {
+            throw new RefusedException(AssistWords.InvalidMemberLayout);
+        }
         List<Words> done = [];
+        if (layout is not null)
+        {
+            (bool reordered, bool leftForSafety) = await ReorderMembersAsync(lsp, document, layout);
+            if (reordered)
+            {
+                done.Add(AssistWords.ReorderedMembers);
+            }
+            if (leftForSafety)
+            {
+                done.Add(AssistWords.MembersLeftForSafety);
+            }
+        }
         (bool removed, bool sorted) = await TidyUsings(lsp, document);
         if (removed)
         {
@@ -1310,6 +1333,84 @@ internal sealed partial class CodeActions(AssistContext context, PopupPlacement 
             }
         }
         return done;
+    }
+
+    /// <summary>Orders a changed C# file before an explicit save writes it, or says why it could not.</summary>
+    internal async Task<Words?> ReorderMembersOnSaveAsync(OpenDocument document)
+    {
+        if (!context.ReorderCSharpMembers || document.Language != Passenger.Languages.Language.CSharp)
+        {
+            return null;
+        }
+        if (!MemberLayout.TryRead(context.CSharpMemberLayout, out MemberLayout? layout, out _))
+        {
+            return AssistWords.InvalidMemberLayout;
+        }
+        if (context.ServerOf(document) is not { Lsp: { } lsp })
+        {
+            return context.CSharp?.Unready(ActionTitles.CodeCleanup, document);
+        }
+        try
+        {
+            bool leftForSafety = (await ReorderMembersAsync(lsp, document, layout!)).LeftForSafety;
+            return leftForSafety ? AssistWords.MembersLeftForSafety : null;
+        }
+        catch (RefusedException refused)
+        {
+            return refused.Why;
+        }
+        catch (LanguageServerFailed)
+        {
+            return AssistWords.MemberLayoutUnread;
+        }
+    }
+
+    private async Task<(bool Reordered, bool LeftForSafety)> ReorderMembersAsync(LspDocument lsp, OpenDocument document, MemberLayout layout)
+    {
+        if (document.Syntax is not { } syntax)
+        {
+            throw new RefusedException(AssistWords.MemberLayoutUnread);
+        }
+        TextSnapshot asked = document.Text.Snapshot;
+        if (await syntax.ParsedAsync(asked) is not { } parsed)
+        {
+            throw new RefusedException(AssistWords.MemberLayoutChangedMeanwhile);
+        }
+        MemberLayoutSemantics? semantics = null;
+        bool needsSemantics = layout.RequiresSemanticModel
+            && parsed.Tree.GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>().Any(type => type.BaseList is not null);
+        if (needsSemantics)
+        {
+            Roslyn.Extension.MemberLayoutSymbolsFound? found = null;
+            await context.AnsweredAsync(document, lsp,
+                static (served, cancellationToken) => served.MemberLayoutSymbolsAsync(cancellationToken),
+                response => found = response, CancellationToken.None);
+            if (found is not { Available: true } symbols || symbols.ContentHash != TextHash.Of(asked.ToString()))
+            {
+                throw new RefusedException(AssistWords.MemberLayoutChangedMeanwhile);
+            }
+            semantics = new MemberLayoutSemantics(symbols.Symbols.ToDictionary(symbol => symbol.Start,
+                symbol => new MemberLayoutSemanticInfo(symbol.Attributes, symbol.Interfaces, symbol.ImmediateInterfaces)));
+        }
+        MemberReorderPlan order = await BackgroundWork.Run(() => ReorderMembers.Plan(parsed.Tree, layout, semantics));
+        if (!context.Editors.Documents.Contains(document) || !ReferenceEquals(document.Text.Snapshot, asked))
+        {
+            throw new RefusedException(AssistWords.MemberLayoutChangedMeanwhile);
+        }
+        if (order.Changes.Count > 0)
+        {
+            if (await context.Editors.ClearAsync([document.Path]) is { } held)
+            {
+                throw new RefusedException(Refusals.NotApplied(ActionTitles.CodeCleanup, held));
+            }
+            if (!context.Editors.Documents.Contains(document) || !ReferenceEquals(document.Text.Snapshot, asked))
+            {
+                throw new RefusedException(AssistWords.MemberLayoutChangedMeanwhile);
+            }
+            WorkspaceEdits.ApplyTo(context.Editors, document,
+                [.. order.Changes.Select(edit => new TextEdit(edit.Span.Start, edit.Span.Length, edit.NewText ?? string.Empty))]);
+        }
+        return (order.Changes.Count > 0, order.LeftForSafety);
     }
 
     /// <summary>Runs the server's action of that title at a range, if it offers one; whether it did.</summary>

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -169,6 +170,8 @@ public sealed class CodeAssistTests : IClassFixture<CodeAssistTests.Project>
         Flow.StepApart("Reformat Code with a method selected reformats that method alone and leaves the code around it", () => new CodeAssistTests(project), t => t.Reformat_code_with_a_method_selected_reformats_that_method_alone_and_leaves_the_code_around_it());
         Flow.StepApart("Reformat on Save lays a file out before writing it as one step of Undo, and without the server or turned off saves it as typed", () => new CodeAssistTests(project), t => t.Reformat_on_save_lays_a_file_out_before_writing_it_as_one_step_of_undo_and_without_the_server_or_turned_off_saves_it_as_typed());
         Flow.StepApart("Reformat Code over a folder and Code Cleanup over the project from the Explorer each change every file as one step of Undo", () => new CodeAssistTests(project), t => t.Reformat_code_over_a_folder_and_code_cleanup_over_the_project_from_the_explorer_each_change_every_file_as_one_step_of_undo());
+        Flow.StepApart("Code Cleanup orders members only when enabled and Undo takes the ordering back", () => new CodeAssistTests(project), t => t.Code_cleanup_orders_members_only_when_enabled_and_undo_takes_the_ordering_back());
+        Flow.StepApart("Code Cleanup matches inherited attributes and immediate interface implementations", () => new CodeAssistTests(project), t => t.Code_cleanup_matches_inherited_attributes_and_immediate_interface_implementations());
         Flow.StepApart("a letter typed at the start of what a reformat is about to change stays once the reformat lands", () => new CodeAssistTests(project), t => t.A_letter_typed_at_the_start_of_what_a_reformat_is_about_to_change_stays_once_the_reformat_lands());
         Flow.StepApart("what a completion or a fix writes takes the file's line breaks, whichever the server writes", () => new CodeAssistTests(project), t => t.What_a_completion_or_a_fix_writes_takes_the_files_line_breaks_whichever_the_server_writes());
         Flow.StepApart("a tab-indented .editorconfig has Enter, Tab, a template, a completion and a fix indent with tabs", () => new CodeAssistTests(project), t => t.A_tab_indented_editorconfig_has_enter_tab_a_template_a_completion_and_a_fix_indent_with_tabs());
@@ -2524,6 +2527,29 @@ public sealed class CodeAssistTests : IClassFixture<CodeAssistTests.Project>
         Ui.WaitFor(() => !document.IsModified, "Messy.cs saved with its imports optimized");
         Assert.True(File.ReadAllText(path) == optimized, $"Save with Optimize imports on save on did not write the file with its unused using gone:\n{File.ReadAllText(path)}");
         window.ApplySettings(window.Settings with { OptimizeImportsOnSave = false });
+
+        const string memberLayoutSource = """
+            class SavedLayout
+            {
+                public void Zeta() { }
+                public int Value { get; set; }
+                private void Alpha() { }
+                private int field;
+            }
+            """;
+        project.Write("SavedLayout.cs", memberLayoutSource);
+        window.ApplySettings(window.Settings with { ReorderCSharpMembers = true });
+        window.OpenFile(project.PathOf("SavedLayout.cs"));
+        document = window.EditorArea.Active!;
+        editor = window.EditorArea.CodeEditor;
+        editor.ApplyEdits([new TextEdit(document.Text.Snapshot.Length, 0, "\n")]);
+        Ui.Run(window, AppActions.Save);
+        Ui.WaitFor(() => !document.IsModified, "SavedLayout.cs saved with its members reordered");
+        string savedLayout = File.ReadAllText(project.PathOf("SavedLayout.cs"));
+        Assert.True(savedLayout.IndexOf("int field", StringComparison.Ordinal) < savedLayout.IndexOf("int Value", StringComparison.Ordinal)
+            && savedLayout.IndexOf("int Value", StringComparison.Ordinal) < savedLayout.IndexOf("void Alpha()", StringComparison.Ordinal)
+            && savedLayout.IndexOf("void Alpha()", StringComparison.Ordinal) < savedLayout.IndexOf("void Zeta()", StringComparison.Ordinal),
+            $"An explicit save did not reorder fields, properties, and methods:\n{savedLayout}");
         window.Close();
     }
 
@@ -3216,6 +3242,180 @@ public sealed class CodeAssistTests : IClassFixture<CodeAssistTests.Project>
         Assert.DoesNotContain("System.Text", text, StringComparison.Ordinal);
         Assert.Contains("\n        List<string> names = [];\n", text, StringComparison.Ordinal);
         Assert.Contains("\n        return names.Count;\n", text, StringComparison.Ordinal);
+        window.Close();
+    }
+
+    private void Code_cleanup_orders_members_only_when_enabled_and_undo_takes_the_ordering_back()
+    {
+        project.Write("MemberLayout.cs", "partial class MemberLayoutExample\n{\n    public void Public() { }\n    protected void Protected() { }\n    private void Save() { }\n    static int Other;\n    static readonly int First;\n    private void Load() { }\n}\n");
+        MainWindow window = project.Open("MemberLayout.cs");
+        OpenDocument document = window.EditorArea.Active!;
+        string before = document.Text.Snapshot.ToString();
+        window.ApplySettings(window.Settings with { ReorderCSharpMembers = false });
+        Ui.Run(window, AppActions.CodeCleanup);
+        Ui.Settle();
+        Assert.Equal(before, document.Text.Snapshot.ToString());
+        window.ApplySettings(window.Settings with
+        {
+            ReorderCSharpMembers = true,
+            CSharpMemberLayout = Passenger.Languages.CSharp.MemberLayout.DefaultXml,
+        });
+        Ui.Run(window, AppActions.CodeCleanup);
+        Ui.Settle();
+        string upgraded = document.Text.Snapshot.ToString();
+        Assert.True(upgraded.IndexOf("void Load()", StringComparison.Ordinal) < upgraded.IndexOf("void Save()", StringComparison.Ordinal)
+            && upgraded.IndexOf("void Save()", StringComparison.Ordinal) < upgraded.IndexOf("void Protected()", StringComparison.Ordinal)
+            && upgraded.IndexOf("void Protected()", StringComparison.Ordinal) < upgraded.IndexOf("void Public()", StringComparison.Ordinal), upgraded);
+        Ui.Run(window, EditorActions.Undo);
+        Ui.Settle();
+        Assert.Equal(before, document.Text.Snapshot.ToString());
+        const string layout = """
+            <Patterns xmlns="urn:passenger:member-reordering-patterns">
+              <TypePattern DisplayName="Default">
+                <Entry DisplayName="Methods">
+                  <Entry.Match><Kind Is="Method" /></Entry.Match>
+                  <Entry.SortBy><Access Order="Private Protected Internal Public" /><Name /></Entry.SortBy>
+                </Entry>
+                <Entry DisplayName="Static fields">
+                  <Entry.Match><And><Kind Is="Field" /><Static /></And></Entry.Match>
+                  <Entry.SortBy><Readonly /><Name /></Entry.SortBy>
+                </Entry>
+                <Entry DisplayName="All other members" />
+              </TypePattern>
+            </Patterns>
+            """;
+        window.ApplySettings(window.Settings with { ReorderCSharpMembers = true, CSharpMemberLayout = layout });
+            TaskCompletionSource tidyUsingsAnswered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            Task tidyUsingsHeld = window.CSharpService!.Session!.Server.HoldNextAnswer(
+                Passenger.Lsp.LspMethods.DispatchDocumentExtensionMessage,
+                parameters => parameters is Passenger.Lsp.RoslynExtension.DispatchExtensionMessageParams
+                    { MessageName: Passenger.Roslyn.Extension.Handlers.TidyUsings },
+                tidyUsingsAnswered.Task);
+            try
+            {
+                Ui.Run(window, AppActions.CodeCleanup, settle: false);
+                Ui.PumpUntil(() => tidyUsingsHeld.IsCompleted, "the server's TidyUsings answer to be held");
+                string whileTidyUsingsWaits = document.Text.Snapshot.ToString();
+                Assert.True(whileTidyUsingsWaits.IndexOf("void Load()", StringComparison.Ordinal)
+                    < whileTidyUsingsWaits.IndexOf("void Save()", StringComparison.Ordinal),
+                    $"member ordering completes before Code Cleanup waits for TidyUsings: {whileTidyUsingsWaits}");
+            }
+            finally
+            {
+                tidyUsingsAnswered.SetResult();
+            }
+        Ui.Settle();
+        string ordered = document.Text.Snapshot.ToString();
+        Assert.True(ordered.IndexOf("readonly int First", StringComparison.Ordinal) < ordered.IndexOf("int Other", StringComparison.Ordinal), ordered);
+        Assert.True(ordered.IndexOf("void Save()", StringComparison.Ordinal) < ordered.IndexOf("void Protected()", StringComparison.Ordinal)
+            && ordered.IndexOf("void Protected()", StringComparison.Ordinal) < ordered.IndexOf("void Public()", StringComparison.Ordinal), ordered);
+        Ui.Run(window, AppActions.CodeCleanup);
+        Ui.Settle();
+        Assert.Equal(ordered, document.Text.Snapshot.ToString());
+        Ui.Run(window, EditorActions.Undo);
+        Ui.Settle();
+        Assert.Equal(before, document.Text.Snapshot.ToString());
+        window.Close();
+    }
+
+    private void Code_cleanup_matches_inherited_attributes_and_immediate_interface_implementations()
+    {
+        const string layout = """
+            <Patterns xmlns="urn:passenger:member-reordering-patterns">
+              <TypePattern DisplayName="Attributed classes">
+                <TypePattern.Match>
+                  <And>
+                    <Kind Is="Class" />
+                    <HasMember>
+                      <And>
+                        <Kind Is="Method" />
+                        <HasAttribute Name="Mark" Inherited="true" />
+                      </And>
+                    </HasMember>
+                  </And>
+                </TypePattern.Match>
+                <Entry DisplayName="Marked methods">
+                  <Entry.Match>
+                    <And>
+                      <Kind Is="Method" />
+                      <HasAttribute Name="Mark" Inherited="true" />
+                    </And>
+                  </Entry.Match>
+                  <Entry.SortBy><Name /></Entry.SortBy>
+                </Entry>
+                <Entry DisplayName="Other members" />
+              </TypePattern>
+              <TypePattern DisplayName="Interface implementers">
+                <TypePattern.Match>
+                  <And>
+                    <Kind Is="Class" />
+                    <ImplementsInterface Name="IDerived" />
+                  </And>
+                </TypePattern.Match>
+                <Entry DisplayName="Immediate interface members">
+                  <Entry.Match>
+                    <And>
+                      <Kind Is="Method" />
+                      <ImplementsInterface Immediate="true" />
+                    </And>
+                  </Entry.Match>
+                  <Entry.SortBy><ImplementsInterface Immediate="true" /></Entry.SortBy>
+                </Entry>
+                <Entry DisplayName="All interface members">
+                  <Entry.Match>
+                    <And>
+                      <Kind Is="Method" />
+                      <ImplementsInterface />
+                    </And>
+                  </Entry.Match>
+                  <Entry.SortBy><ImplementsInterface /></Entry.SortBy>
+                </Entry>
+                <Entry DisplayName="Other members" />
+              </TypePattern>
+            </Patterns>
+            """;
+        project.Write("MemberLayoutSemantics.cs", """
+            [System.AttributeUsage(System.AttributeTargets.Method, Inherited = true)]
+            sealed class MarkAttribute : System.Attribute { }
+            class Base
+            {
+                [Mark] protected virtual void ZMarked() { }
+                [Mark] protected virtual void AMarked() { }
+            }
+            class Derived : Base
+            {
+                protected override void ZMarked() { }
+                protected override void AMarked() { }
+                private void Other() { }
+            }
+            interface IBase { void ZContract(); }
+            interface IDerived : IBase { void AContract(); }
+            class Implementer : IDerived
+            {
+                void IBase.ZContract() { }
+                void IDerived.AContract() { }
+                private void Other() { }
+            }
+            """);
+        MainWindow window = project.Open("MemberLayoutSemantics.cs");
+        Ui.Settle();
+        Passenger.Lsp.LspDocument lsp = window.CSharpService!.For(window.EditorArea.Active!)!.Lsp!;
+        Passenger.Roslyn.Extension.MemberLayoutSymbolsFound symbols = Ui.Await(lsp.MemberLayoutSymbolsAsync(), "member-layout semantic facts");
+        string source = window.EditorArea.Active!.Text.Snapshot.ToString();
+        int inheritedMethod = source.IndexOf("protected override void AMarked", StringComparison.Ordinal);
+        Assert.Contains(symbols.Symbols, symbol => symbol.Start == inheritedMethod && symbol.Attributes.Contains("MarkAttribute"));
+        window.ApplySettings(window.Settings with { ReorderCSharpMembers = true, CSharpMemberLayout = layout });
+        Ui.Run(window, AppActions.CodeCleanup);
+        Ui.Settle();
+        string ordered = window.EditorArea.Active!.Text.Snapshot.ToString();
+        int derived = ordered.IndexOf("class Derived", StringComparison.Ordinal);
+        Assert.True(ordered.IndexOf("void AMarked()", derived, StringComparison.Ordinal)
+            < ordered.IndexOf("void ZMarked()", derived, StringComparison.Ordinal)
+            && ordered.IndexOf("void ZMarked()", derived, StringComparison.Ordinal)
+            < ordered.IndexOf("void Other()", derived, StringComparison.Ordinal), $"{ordered}\nStatus: {window.Status}");
+        int implementer = ordered.IndexOf("class Implementer", StringComparison.Ordinal);
+        Assert.True(ordered.IndexOf("IDerived.AContract", implementer, StringComparison.Ordinal)
+            < ordered.IndexOf("IBase.ZContract", implementer, StringComparison.Ordinal), ordered);
         window.Close();
     }
 

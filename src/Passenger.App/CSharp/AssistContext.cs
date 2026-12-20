@@ -100,6 +100,10 @@ internal sealed class AssistContext(EditorArea editors, Func<CSharpService?> ser
     /// <summary>Whether the file shown is a Razor file, whose completion's words are markup's as well as C#'s.</summary>
     public bool InRazor => Current?.Lsp?.IsRazor == true;
 
+    public bool ReorderCSharpMembers { get; set; }
+
+    public string CSharpMemberLayout { get; set; } = string.Empty;
+
     /// <summary>The server's document for the file shown: null for a file no server reads, and, said in the status bar for
     /// a command (<paramref name="what"/>), while the server cannot take it.</summary>
     public LspDocument? Ask(Words? what = null)

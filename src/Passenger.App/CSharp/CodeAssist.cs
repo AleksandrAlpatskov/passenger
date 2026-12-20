@@ -1226,6 +1226,18 @@ public sealed class CodeAssist
         set => context.CSharpFormatter = value;
     }
 
+    public bool ReorderCSharpMembers
+    {
+        get => context.ReorderCSharpMembers;
+        set => context.ReorderCSharpMembers = value;
+    }
+
+    public string CSharpMemberLayout
+    {
+        get => context.CSharpMemberLayout;
+        set => context.CSharpMemberLayout = value;
+    }
+
     /// <summary>dotnet format as the window runs it (<see cref="AssistContext.DotnetFormat"/>).</summary>
     public Func<IReadOnlyList<string>, bool, CancellationToken, Task<Words?>>? DotnetFormat
     {
@@ -1240,8 +1252,10 @@ public sealed class CodeAssist
     {
         bool prettier = await context.Languages.Web.BeforeSave(document);
         bool script = await context.Languages.GDScript.BeforeSave(document);
+        Words? members = ReorderCSharpMembers && document.Language == Passenger.Languages.Language.CSharp
+            ? await actions.ReorderMembersOnSaveAsync(document) : null;
         Words? imports = OptimizesImportsOnSave && document.Language == Passenger.Languages.Language.CSharp ? await actions.OptimizeImportsOnSaveAsync(document) : null;
-        return ReformatsOnSave && !prettier && !script ? await actions.ReformatOnSaveAsync(document) ?? imports : imports;
+        return ReformatsOnSave && !prettier && !script ? await actions.ReformatOnSaveAsync(document) ?? imports ?? members : imports ?? members;
     }
 
     /// <summary>A service's or an AppHost's Aspire fixes on an offset's line (<see cref="CSharpAssist.AspireFixes"/>).</summary>
